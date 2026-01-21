@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clicker Game — Alex Site</title>
+<link rel="stylesheet" href="assets/css/style.css">
+
+<!-- Bootstrap -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<style>
+:root{
+  --purple:#c084fc;
+  --pink:#f0abfc;
+  --dark:#1a1026;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+
+body{
+  font-family:'Segoe UI',sans-serif;
+  background:linear-gradient(135deg,#1a1026,#3b1d5f);
+  color:white;
+  min-height:100vh;
+  padding-top:70px;
+}
+
+/* NAVBAR */
+#mainNavbar{
+  background:rgba(42,27,61,0.95)!important;
+  backdrop-filter:blur(20px);
+  border-bottom:1px solid rgba(255,255,255,0.1);
+}
+.navbar-brand{
+  font-weight:800;
+  font-size:1.5rem;
+  background:linear-gradient(45deg,#ff99cc,#ffb3d9);
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+}
+.profile-pic{
+  width:32px;
+  height:32px;
+  border-radius:50%;
+  background:linear-gradient(135deg,#ff9ad5,#c084fc);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-weight:900;
+  color:#1a1026;
+}
+.coin-badge{
+  background:linear-gradient(135deg,#facc15,#f59e0b);
+  color:#1a1026;
+  padding:5px 12px;
+  border-radius:999px;
+  font-weight:800;
+  font-size:.85rem;
+}
+
+/* CLICKER */
+.clicker-wrap{
+  text-align:center;
+  margin-top:3rem;
+}
+.clicker-face{
+  width:220px;
+  height:220px;
+  border-radius:50%;
+  background:linear-gradient(135deg,var(--purple),var(--pink));
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:5rem;
+  margin:auto;
+  cursor:pointer;
+  user-select:none;
+  transition:.15s;
+}
+.clicker-face:active{
+  transform:scale(.95);
+}
+.score-wrap{
+  display:flex;
+  justify-content:center;
+  gap:1rem;
+  margin-top:1rem;
+}
+.cube{
+  background:rgba(255,255,255,0.1);
+  border-radius:1rem;
+  padding:1rem 1.5rem;
+  font-weight:700;
+  min-width:100px;
+  text-align:center;
+}
+.score-label{
+  font-size:0.85rem;
+  color:#facc15;
+}
+.score-number{
+  font-size:1.5rem;
+}
+
+/* CLICK EFFECT */
+.click-effect{
+  position:fixed;
+  pointer-events:none;
+  font-size:2rem;
+  animation: pop 0.8s ease forwards;
+}
+@keyframes pop{
+  0%{opacity:0; transform:scale(0.5) translateY(0);}
+  30%{opacity:1;}
+  100%{opacity:0; transform:scale(1.5) translateY(-40px);}
+}
+
+/* PROGRESS */
+#coinProgressWrap{
+  width:200px;
+  height:30px;
+  background:rgba(255,255,255,0.1);
+  border-radius:15px;
+  margin:1rem auto;
+}
+#coinProgress{
+  height:100%;
+  width:0%;
+  background:linear-gradient(135deg,#facc15,#f59e0b);
+  border-radius:15px;
+  transition:width 0.2s;
+}
+
+/* BANNED MESSAGE */
+.ban-message {
+  font-size: 1.5rem;
+  color: red;
+  background: rgba(255, 255, 255, 0.2);
+  padding: 10px;
+  border-radius: 10px;
+  margin-top: 20px;
+}
+</style>
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar navbar-expand-lg navbar-dark fixed-top" id="mainNavbar">
+  <div class="container-fluid">
+    <a class="navbar-brand" href="about.html">💜 Alex</a>
+    <div class="collapse navbar-collapse">
+      <ul class="navbar-nav me-auto">
+        <li class="nav-item"><a class="nav-link" href="about.html">About</a></li>
+        <li class="nav-item"><a class="nav-link" href="game.html">Clicker</a></li>
+        <li class="nav-item"><a class="nav-link" href="leaderboard.html">Leaderboard</a></li>
+        <li class="nav-item"><a class="nav-link" href="shop.html">Shop</a></li>
+      </ul>
+      <ul class="navbar-nav ms-auto align-items-center">
+        <li class="nav-item"><span class="coin-badge" id="navCoins">💰 0</span></li>
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" data-bs-toggle="dropdown">
+            <div class="profile-pic me-2" id="navUserAvatar">💜</div>
+            <span id="navUsername">User</span>
+          </a>
+          <ul class="dropdown-menu dropdown-menu-end" id="userDropdownMenu">
+            <li><a class="dropdown-item" href="setting.html">⚙️ Settings</a></li>
+            <li><a class="dropdown-item" href="profile.html">View Profile</a></li>
+            <li id="ownerMenuItem" style="display:none;"><a class="dropdown-item" href="owner.html">👑 Owner Dashboard</a></li>
+            <li><hr class="dropdown-divider"></li>
+            <li><a class="dropdown-item text-danger" href="#" onclick="logout()">Logout</a></li>
+          </ul>
+        </li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- CLICKER -->
+<div class="clicker-wrap">
+  <div class="clicker-face" id="clicker">💜</div>
+
+  <div class="score-wrap">
+    <div class="cube">
+      <div class="score-label">Highscore</div>
+      <div class="score-number" id="highScore">0</div>
+    </div>
+    <div class="cube">
+      <div class="score-label">Total Clicks</div>
+      <div class="score-number" id="totalClicks">0</div>
+    </div>
+  </div>
+
+  <div id="coinProgressWrap">
+    <div id="coinProgress"></div>
+  </div>
+
+  <!-- Ban Message -->
+  <div id="banMessage" class="ban-message" style="display:none;">
+    You are banned until <span id="banUntil">[time]</span>.
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+let users = JSON.parse(localStorage.getItem('users') || '{}');
+let currentUser = localStorage.getItem('currentUser');
+if (!currentUser || !users[currentUser]) location.href = 'index.html';
+
+const user = users[currentUser];
+
+// defaults
+user.highScore ??= 0;
+user.coins ??= 0;
+user.totalClicks ??= 0;
+user.clickerFace ??= '💜';
+user.clickEffect ??= '✨';
+user.soundEnabled ??= false;
+
+// navbar
+document.getElementById('navUsername').textContent = currentUser;
+document.getElementById('navUserAvatar').textContent = user.clickerFace;
+document.getElementById('navCoins').textContent = `💰 ${user.coins}`;
+
+// Show ban message if banned
+const banMessage = document.getElementById('banMessage');
+const banUntilElement = document.getElementById('banUntil');
+if (user.ban) {
+  const banUntil = new Date(user.ban.until);
+  const now = new Date();
+
+  if (user.ban.until === 'forever' || banUntil > now) {
+    banMessage.style.display = 'block';
+    banUntilElement.textContent = user.ban.until === 'forever' ? 'Forever' : banUntil.toLocaleString();
+    document.getElementById('clicker').style.pointerEvents = 'none';  // Disable clicking
+  }
+}
+
+// clicker
+const clicker = document.getElementById('clicker');
+const highScoreEl = document.getElementById('highScore');
+const totalClicksEl = document.getElementById('totalClicks');
+const progressEl = document.getElementById('coinProgress');
+
+clicker.onclick = (e) => {
+  // If banned, don't allow clicking
+  if (user.ban) {
+    const banUntil = new Date(user.ban.until);
+    const now = new Date();
+
+    if (user.ban.until === 'forever' || banUntil > now) {
+      alert('You are banned and cannot click until the ban is lifted.');
+      return;
+    }
+  }
+
+  // normal click behavior
+  user.highScore++;
+  user.totalClicks++;
+
+  if (user.totalClicks % 500 === 0) {
+    user.coins += 3;
+  }
+
+  // click effect
+  const fx = document.createElement('div');
+  fx.className = 'click-effect';
+  fx.textContent = user.clickEffect;
+  fx.style.left = e.clientX + 'px';
+  fx.style.top = e.clientY + 'px';
+  document.body.appendChild(fx);
+  setTimeout(() => fx.remove(), 800);
+
+  // update numbers
+  highScoreEl.textContent = user.highScore;
+  totalClicksEl.textContent = user.totalClicks;
+  document.getElementById('navCoins').textContent = `💰 ${user.coins}`;
+  progressEl.style.width = ((user.totalClicks % 500) / 500 * 100) + '%';
+
+  // sound
+  if (user.soundEnabled) {
+    const audio = new Audio('assets/sound/click.mp3');
+    audio.play();
+  }
+
+  localStorage.setItem('users', JSON.stringify(users));
+};
+
+function logout() {
+  localStorage.removeItem('currentUser');
+  location.href = 'index.html';
+}
+</script>
+</body>
+</html>
